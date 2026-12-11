@@ -7,7 +7,7 @@ of a self-dual L-function (GL(1), GL(2), or GL(3)), this module builds the exact
 form Q_L in the orthonormal Neumann cosine basis on [-L, L] and restricts the free-particle
 interior Laplacian (-d^2/dx^2) to the active subspace V_K above the Weil eigenvalue cliff.
 
-v0.2.0 Uncapping & Conditioning Upgrades:
+v0.3.0 Uncapping & Conditioning Upgrades:
   1. Exact O(sqrt(M) * N_prime_powers) Baby-Step/Giant-Step BLAS Q_prime assembly (zero approximation),
      uncapping L from 4.3 (~717 primes) to L = 7.5 (234,855 primes, 193 interior zeros in ~1.9s).
   2. Vectorized C-speed scipy.special.digamma Archimedean kernels (mpmath now optional, used only
@@ -208,6 +208,7 @@ class NeumannWeilLifter:
         pole_matrix_fn: Optional[Callable[[int, float], np.ndarray]] = None,
         conductor: int = 1,
         prime_coeff_vec_fn: Optional[Callable[[np.ndarray], np.ndarray]] = None,
+        max_p: Optional[int] = None,
     ) -> None:
         self.name = name
         self.prime_coeff_fn = prime_coeff_fn
@@ -215,6 +216,7 @@ class NeumannWeilLifter:
         self.pole_matrix_fn = pole_matrix_fn
         self.conductor = conductor
         self.prime_coeff_vec_fn = prime_coeff_vec_fn
+        self.max_p = max_p
 
     def build_weil_matrix(
         self,
@@ -230,6 +232,11 @@ class NeumannWeilLifter:
         """
         L_full = 2.0 * L_half
         e2L = math.exp(L_full)
+        if self.max_p is not None and e2L > self.max_p + 1e-9:
+            raise ValueError(
+                f"Prime table horizon underflow for {self.name}: exp(2*L_half) = {e2L:.2f} "
+                f"exceeds available max_p = {self.max_p}. Increase max_p or lower L_half <= {0.5 * math.log(self.max_p):.4f}."
+            )
         primes = sieve_primes(int(e2L) + 2)
         cutoff = (1.0 - drop_outer_fraction) * e2L if drop_outer_fraction > 0.0 else e2L + 10.0
 
@@ -550,7 +557,7 @@ def preset_ramanujan_delta(max_p: int = 2000) -> NeumannWeilLifter:
     def arch_fn(t_arr: np.ndarray) -> np.ndarray:
         return 2.0 * (np.real(sp_digamma(6.0 + 1j * t_arr)) - math.log(2.0 * math.pi))
 
-    return NeumannWeilLifter("GL(2) Ramanujan Delta", coeff_fn, arch_fn, conductor=1)
+    return NeumannWeilLifter("GL(2) Ramanujan Delta", coeff_fn, arch_fn, conductor=1, max_p=max_p)
 
 
 def preset_gl3_sym2_delta(max_p: int = 2000) -> NeumannWeilLifter:
@@ -569,7 +576,7 @@ def preset_gl3_sym2_delta(max_p: int = 2000) -> NeumannWeilLifter:
         p2 = 2.0 * (np.real(sp_digamma(11.5 + 1j * t_arr)) - math.log(2.0 * math.pi))
         return p1 + p2
 
-    return NeumannWeilLifter("GL(3) Sym^2 Delta", coeff_fn, arch_fn, conductor=1)
+    return NeumannWeilLifter("GL(3) Sym^2 Delta", coeff_fn, arch_fn, conductor=1, max_p=max_p)
 
 
 def preset_elliptic_curve(
@@ -594,8 +601,211 @@ def preset_elliptic_curve(
     def arch_fn(t_arr: np.ndarray) -> np.ndarray:
         return 2.0 * (np.real(sp_digamma(1.0 + 1j * t_arr)) - math.log(2.0 * math.pi))
 
-    return NeumannWeilLifter(f"GL(2) Elliptic {label} (N={conductor})", coeff_fn, arch_fn, conductor=conductor)
+    return NeumannWeilLifter(f"GL(2) Elliptic {label} (N={conductor})", coeff_fn, arch_fn, conductor=conductor, max_p=max_p)
 
+
+
+# ---------------------------------------------------------------------------
+# v0.3.0: Rank-Deflated Chebyshev-Weil Matrix Pencil (Eq. 111) &
+#         Zero-Hand-Picked Automatic Window Rule + 4-Layer Guard (Eqs. 102, 117)
+# ---------------------------------------------------------------------------
+
+def blackman_hat(t_arr: np.ndarray, L0: float) -> np.ndarray:
+    """Exact analytic Fourier transform of the Blackman window supported on [-L0, L0]."""
+    t = np.asarray(t_arr, dtype=np.float64)
+
+    def sinc_L(u: np.ndarray) -> np.ndarray:
+        return 2.0 * L0 * np.sinc(u * L0 / math.pi)
+
+    u1 = math.pi / L0
+    return (
+        0.42 * sinc_L(t)
+        + 0.25 * (sinc_L(t - u1) + sinc_L(t + u1))
+        + 0.04 * (sinc_L(t - 2.0 * u1) + sinc_L(t + 2.0 * u1))
+    )
+
+
+def build_shifted_blackman_coeffs(
+    M: int, L: float, L0: float, shifts: np.ndarray
+) -> np.ndarray:
+    """Expand even shifted Blackman windows f_k(x) = 0.5*[w(x-s_k) + w(x+s_k)] in the Neumann cosine basis."""
+    xg, wg = np.polynomial.legendre.leggauss(600)
+    x = 0.5 * L * (xg + 1.0)
+    w_quad = 0.5 * L * wg
+
+    ns = np.arange(M, dtype=np.float64)
+    norm = np.where(ns == 0, 1.0 / math.sqrt(2.0 * L), 1.0 / math.sqrt(L))
+    Phi = norm[:, None] * np.cos(ns[:, None] * math.pi * x[None, :] / L)
+
+    def bm(u: np.ndarray) -> np.ndarray:
+        mask = np.abs(u) <= L0
+        out = np.zeros_like(u)
+        um = u[mask]
+        out[mask] = 0.42 + 0.50 * np.cos(math.pi * um / L0) + 0.08 * np.cos(2.0 * math.pi * um / L0)
+        return out
+
+    C = np.zeros((len(shifts), M), dtype=np.float64)
+    for idx, s in enumerate(shifts):
+        fk = 0.5 * (bm(x - s) + bm(x + s))
+        C[idx] = 2.0 * (Phi @ (fk * w_quad))
+    return C
+
+
+def deflated_chebyshev_weil_pencil(
+    S: np.ndarray,
+    Delta: float,
+    L0: float,
+    sv_rel_thresh: float = 1e-3,
+    max_poles: int = 5,
+) -> Tuple[float, List[Dict[str, float]], float]:
+    """
+    Eq. 111: Rank-Deflated Real-Symmetric Chebyshev-Weil Matrix Pencil.
+      1. Annihilate gamma=0 exactly via S_tilde_k = S_k - 0.5*(S_{k+1} + S_{|k-1|}).
+      2. Solve the real-symmetric Chebyshev-Hankel pencil (H0, H1) on S_tilde for gamma_1, gamma_2, ...
+      3. Recover exact analytic rank r and zero multiplicities via linear least squares on S.
+    """
+    N_tot = len(S)
+    St = np.zeros(N_tot - 1, dtype=np.float64)
+    for k in range(N_tot - 1):
+        St[k] = S[k] - 0.5 * (S[k + 1] + S[abs(k - 1)])
+
+    if np.max(np.abs(St)) < 1e-12 * max(abs(float(S[0])), 1.0):
+        w0_sq = float(blackman_hat(0.0, L0) ** 2)
+        return round(float(S[0] / w0_sq), 4), [], 0.0
+
+    K = (len(St) - 2) // 2
+    H0 = np.zeros((K + 1, K + 1), dtype=np.float64)
+    H1 = np.zeros((K + 1, K + 1), dtype=np.float64)
+    for i in range(K + 1):
+        for j in range(K + 1):
+            H0[i, j] = 0.5 * (St[i + j] + St[abs(i - j)])
+            H1[i, j] = 0.25 * (
+                St[i + j + 1]
+                + St[abs(i + j - 1)]
+                + St[abs(i - j + 1)]
+                + St[abs(i - j - 1)]
+            )
+
+    evals, evecs = eigh(H0)
+    idx = np.argsort(evals)[::-1]
+    evals = evals[idx]
+    evecs = evecs[:, idx]
+    p = int(np.sum(evals > sv_rel_thresh * max(float(evals[0]), 1e-30)))
+    p = max(1, min(p, max_poles, K))
+    U = evecs[:, :p]
+    D_inv_sqrt = np.diag(1.0 / np.sqrt(evals[:p]))
+    M_red = D_inv_sqrt @ (U.T @ H1 @ U) @ D_inv_sqrt
+    mus = np.clip(eigh(M_red, eigvals_only=True), -1.0, 1.0)
+    gammas = np.sort(np.arccos(mus) / Delta)
+    gammas = gammas[gammas > 1e-3]
+
+    ks = np.arange(N_tot, dtype=np.float64)
+    cols = [np.ones(N_tot, dtype=np.float64)] + [np.cos(ks * Delta * g) for g in gammas]
+    A = np.column_stack(cols)
+    amps, _, _, _ = np.linalg.lstsq(A, S, rcond=None)
+    rms = float(np.sqrt(np.mean((A @ amps - S) ** 2)))
+
+    w0_sq = float(blackman_hat(0.0, L0) ** 2)
+    r_est = float(amps[0] / w0_sq)
+    pos_zeros: List[Dict[str, float]] = []
+    for g, a in zip(gammas, amps[1:]):
+        wg_sq = float(blackman_hat(g, L0) ** 2)
+        mult = a / max(2.0 * wg_sq, 1e-30)
+        if mult > 0.20 and a > 1e-6 * max(abs(float(S[0])), 1.0):
+            pos_zeros.append({"gamma": round(float(g), 5), "mult_est": round(float(mult), 3)})
+    return round(r_est, 4), pos_zeros, round(rms, 6)
+
+
+def auto_pencil_solve(
+    lifter: NeumannWeilLifter,
+    P_max: Optional[int] = None,
+    M: int = 84,
+    K: int = 10,
+    sv_rel_thresh: float = 1e-3,
+    max_poles: int = 5,
+) -> Dict[str, object]:
+    """
+    Eq. 117: Zero-hand-picked automatic window rule + Rank-Deflated Chebyshev-Weil Pencil
+    + Eq. 102 4-layer data-integrity guard.
+      L_auto(N, P_max) = min(0.5*ln(P_max) - 0.02, max(1.30, 0.32*ln(N) + 0.85)), L0 = 0.50*L_auto.
+    """
+    p_eff = P_max if P_max is not None else (lifter.max_p if lifter.max_p is not None else 10000)
+    L_cap = 0.5 * math.log(p_eff) - 0.02
+    L_auto = min(L_cap, max(1.30, 0.32 * math.log(max(lifter.conductor, 2)) + 0.85))
+    L0 = 0.50 * L_auto
+    Q, n_primes = lifter.build_weil_matrix(M, L_auto)
+    minQ = float(eigh(Q, eigvals_only=True)[0])
+    Delta = (L_auto - L0) / (2 * K + 2)
+    C = build_shifted_blackman_coeffs(M, L_auto, L0, np.arange(2 * K + 3, dtype=np.float64) * Delta)
+    S = C @ (Q @ C[0])
+    r_est, zs, rms = deflated_chebyshev_weil_pencil(S, Delta, L0, sv_rel_thresh=sv_rel_thresh, max_poles=max_poles)
+    dev = abs(r_est - round(r_est))
+    flags: List[str] = []
+    if p_eff < math.exp(2.0 * L_auto):
+        flags.append("pmax-underflow")
+    if dev > 0.05:
+        flags.append("non-integer")
+    if minQ < -1e-4:
+        flags.append("weil-neg")
+    if r_est >= 0.5 and minQ > 0.02:
+        flags.append("nullspace-missing-p2")
+    if rms > 0.015:
+        flags.append("high-rms")
+    return {
+        "L_auto": round(L_auto, 3),
+        "primes_used": n_primes,
+        "r_est": r_est,
+        "r_round": int(round(r_est)),
+        "dev": round(dev, 4),
+        "g1_est": zs[0]["gamma"] if zs else None,
+        "zeros": zs,
+        "minQ": round(minQ, 5),
+        "rms": rms,
+        "flags": flags,
+    }
+
+
+def run_blind_audit() -> None:
+    """Zero-hand-picked blind LMFDB audit across 13 real elliptic curves (6 seen + 7 unseen)."""
+    t0 = time.perf_counter()
+    print("=== Zero-Hand-Picked Blind LMFDB Audit (Eqs. 102, 111, 117 | v0.3.0) ===")
+    print("Fixed rule: L_auto = min(0.5*ln(P_max)-0.02, max(1.30, 0.32*ln(N)+0.85)), L0=0.50*L_auto, M=84, K=10\n")
+    curves = [
+        ("11a1",   True,  0, (0, -1, 1, -10, -20), 11),
+        ("14a1",   False, 0, (1,  0, 1,   4,  -6), 14),
+        ("15a1",   False, 0, (1,  1, 1, -10, -10), 15),
+        ("37a1",   True,  1, (0,  0, 1,  -1,   0), 37),
+        ("43a1",   True,  1, (0,  1, 1,   0,   0), 43),
+        ("53a1",   True,  1, (1, -1, 1,   0,   0), 53),
+        ("58a1",   False, 1, (1, -1, 0,  -1,   1), 58),
+        ("61a1",   False, 1, (1,  0, 0,  -2,   1), 61),
+        ("79a1",   False, 1, (1,  1, 1,  -2,   0), 79),
+        ("389a1",  True,  2, (0,  1, 1,  -2,   0), 389),
+        ("433a1",  False, 2, (1,  0, 0,   0,   1), 433),
+        ("571b1",  False, 2, (0,  1, 1,  -4,   2), 571),
+        ("5077a1", True,  3, (0,  0, 1,  -7,   6), 5077),
+    ]
+    n_pass = 0
+    n_unseen_pass = 0
+    max_err = 0.0
+    for name, seen, r_true, coeffs, N in curves:
+        ec = preset_elliptic_curve(name, coeffs, N, max_p=10000)
+        res = auto_pencil_solve(ec, P_max=10000)
+        err = abs(float(res["r_est"]) - r_true)
+        max_err = max(max_err, err)
+        ok = (res["r_round"] == r_true and len(res["flags"]) == 0)
+        if ok:
+            n_pass += 1
+            if not seen:
+                n_unseen_pass += 1
+        tag = "UNSEEN" if not seen else "SEEN  "
+        print(
+            f"  [{'PASS' if ok else 'FAIL'}|{tag}] {name:6s} (N={N:4d}, r={r_true}) | "
+            f"L_auto={res['L_auto']:.2f} | r_est={res['r_est']:.4f} | g1={res['g1_est']} | "
+            f"minQ={res['minQ']:+.5f} | flags={res['flags']}"
+        )
+    dt = time.perf_counter() - t0
+    print(f"\n  >>> BLIND SCORE: {n_pass}/{len(curves)} PASS ({n_unseen_pass}/7 UNSEEN) | max |r - r_true| = {max_err:.4f} | Runtime: {dt:.2f}s\n")
 
 # ---------------------------------------------------------------------------
 # Self-Contained Benchmark CLI
@@ -609,7 +819,7 @@ def run_benchmark(uncapped: bool = False) -> None:
     except ImportError:
         has_mp = False
 
-    print("=== Neumann Pure-Prime Weil Laplacian Benchmark (v0.2.0) ===\n")
+    print("=== Neumann Pure-Prime Weil Laplacian Benchmark (v0.3.0) ===\n")
 
     # 1. GL(1) Riemann zeta(s) — standard + uncapped high-L ladder
     z_lifter = preset_zeta()
@@ -668,8 +878,14 @@ def run_benchmark(uncapped: bool = False) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Uncapped Neumann Pure-Prime Weil Laplacian Lifter (v0.2.0)")
+    parser = argparse.ArgumentParser(description="Uncapped Neumann Pure-Prime Weil Laplacian Lifter (v0.3.0)")
     parser.add_argument("--benchmark", action="store_true", help="Run the GL(1)-GL(3) verification benchmark")
     parser.add_argument("--uncapped", action="store_true", help="Include high-L uncapped scaling ladders (GL(1) up to 234,855 primes, GL(3) up to L=4.0)")
+    parser.add_argument("--blind-audit", action="store_true", help="Run the 13-curve zero-hand-picked blind LMFDB audit (Eqs. 102, 111, 117)")
     args = parser.parse_args()
-    run_benchmark(uncapped=args.uncapped)
+    if args.blind_audit and not args.benchmark and not args.uncapped:
+        run_blind_audit()
+    else:
+        run_benchmark(uncapped=args.uncapped)
+        if args.blind_audit:
+            run_blind_audit()

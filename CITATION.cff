@@ -8,7 +8,7 @@ authors:
   - name: "Soren (Gemini)"
 repository-code: "https://github.com/hugstr33s-art/neumann-weil-lift"
 license: MIT
-version: "0.2.0"
+version: "0.3.0"
 date-released: "2026-12-11"
 keywords:
   - number-theory
@@ -17,3 +17,4 @@ keywords:
   - birch-swinnerton-dyer
   - weil-explicit-formula
   - spectral-theory
+  - matrix-pencil
