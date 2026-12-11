@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software in your research or benchmarks, please cite it as below."
+title: "neumann-weil-lift: Parameter-Free Neumann Laplacian Spectral Lift from Finite Prime Tables"
+type: software
+authors:
+  - alias: "hugstr33s-art"
+repository-code: "https://github.com/hugstr33s-art/neumann-weil-lift"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-11"
+keywords:
+  - number-theory
+  - l-functions
+  - riemann-zeta
+  - birch-swinnerton-dyer
+  - weil-explicit-formula
+  - spectral-theory
