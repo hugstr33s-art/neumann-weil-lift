@@ -46,11 +46,11 @@ print("GL(3) first 5 zeros:", g3.eigenvalues[:5].round(4))
 | GL(2) Elliptic `37a1` (Rank 1, `L = 3.6`) | 217 | — | $E_0 = 0.0000$, $w_0 \approx 1.09$ | ~0.20 s |
 | GL(2) Elliptic `389a1` (Rank 2, `L = 3.6`) | 217 | — | $E_0 = 0.0000$, $w_0 \approx 2.11$ | ~0.20 s |
 | GL(2) Elliptic `5077a1` (Rank 3, `L = 4.3`) | 717 | — | $E_0 = 0.0000$, $w_0 \approx 3.06$ | ~0.35 s |
-| GL(3) $\operatorname{Sym}^2 \Delta$ (`L = 3.5`) | 183 | 195 / 220 | 9/9 zeros in $[0, 25]$, RMSE `0.1791`, $R^2 = 0.9988$ | ~0.80 s |
+| GL(3) $\mathrm{Sym}^2 \Delta$ (`L = 3.5`) | 183 | 195 / 220 | 9/9 zeros in $[0, 25]$, RMSE `0.1791`, $R^2 = 0.9988$ | ~0.80 s |
 
 ## Known Limitations & Practical Guidelines
 
-- **Basis saturation at higher degree:** Because zero density scales linearly with degree $d$ and $\log(\text{conductor})$, ensure $M$ leaves at least 15–25% headroom above $K$ (e.g., $M = 220$ for degree-3 $\operatorname{Sym}^2 \Delta$ at $L = 3.5$).
+- **Basis saturation at higher degree:** Because zero density scales linearly with degree $d$ and $\log(\text{conductor})$, ensure $M$ leaves at least 15–25% headroom above $K$ (e.g., $M = 220$ for degree-3 $\mathrm{Sym}^2 \Delta$ at $L = 3.5$).
 - **Boundary-strip conditioning:** The interior Gram matrix $G_{L-\delta}$ can produce a large negative generalized eigenvalue when $K/M$ is high; `lift_spectrum` filters $\lambda < -100$ while preserving genuine $E_0 = 0$ central zeros.
 - **Prime budget scaling:** Required primes grow as $\pi(e^{2L}) \sim e^{2L}/(2L)$, so $L \in [2.0, 4.3]$ is the sweet spot for sub-second interactive diagnostics.
 
