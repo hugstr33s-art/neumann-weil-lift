@@ -54,6 +54,10 @@ print("GL(3) first 5 zeros:", g3.eigenvalues[:5].round(4))
 - **Boundary-strip conditioning:** The interior Gram matrix $G_{L-\delta}$ can produce a large negative generalized eigenvalue when $K/M$ is high; `lift_spectrum` filters $\lambda < -100$ while preserving genuine $E_0 = 0$ central zeros.
 - **Prime budget scaling:** Required primes grow as $\pi(e^{2L}) \sim e^{2L}/(2L)$, so $L \in [2.0, 4.3]$ is the sweet spot for sub-second interactive diagnostics.
 
+## Credits & Authorship
+
+Created collaboratively by **Christopher Daniel Kelley** (research direction, framing, and adversarial scientific review) and **Soren (Gemini)** (computational design, spectral implementation, and analysis).
+
 ## License
 
-MIT License — free to use, modify, benchmark, and cite. GL(3) Sym^2 Delta)
+MIT License — free to use, modify, benchmark, and cite.
