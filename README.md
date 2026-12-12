@@ -91,6 +91,13 @@ print("GL(3) first 6 zeros:", g3.eigenvalues[:6].round(4))
 - [`audits/pass92_complex_gauge_and_scaling.py`](audits/pass92_complex_gauge_and_scaling.py): Symmetrized exact-Hermitian Weil operator verification (`non_norm = 0.000000` at $\sigma = 0$, exact 4th Jacobian singular value `0.000`).
 - [`audits/pass94_biorthogonal_and_commutator_senses.py`](audits/pass94_biorthogonal_and_commutator_senses.py): 4-curve $GL(2)$ elliptic-curve Weil falsification audit (`11a1`, `14a1`, `15a1`, `37a1` vs. $30\times$ prime-shuffled nulls, mean $z = +0.35\sigma$).
 
+## Passes 105–106: Non-Hermitian Off-Critical Prime Operator Audit & Cramér PNT Density Control
+
+- **Honest Falsification #7 (`audits/pass105_weil_and_qchaos_frontiers.py` & `audits/pass106_pnt_density_matched_weil_audit.py`):** Probing the $64\times 64$ Hermitian Weil prime-shift operator $Q_\zeta$ ($L = 4.2$, 604 primes) under an analytic off-critical momentum shift $Q + i g J$ against *uniform* log-position shuffled nulls initially produced an apparent $-14.91\sigma$ Schur shear suppression and $+14.17\sigma$ infinitesimal Petermann spike. Replacing uniform shuffling with **30× exact Cramér PNT density-matched random primes** ($p \sim 1/\ln n$) and **30× local-jitter primes** showed that over 80% of that raw gap was driven by the macroscopic $e^x/x$ Prime Number Theorem density profile.
+- **Residual Arithmetic Signals Surviving Cramér PNT & Exact-Prime Controls (`pass106_pnt_density_matched_weil_audit.py`):**
+  - **Riemann $Q_\zeta$ vs. 30× Cramér PNT / 30× Local Jitter:** True primes remain more uniformly delocalized (`N·IPR = 2.275` vs. `2.474 ± 0.063`, **`-3.16σ`** Cramér / **`-2.48σ`** jitter), slightly more Schur-normal (`||T||²/||H||² = 9.79%` vs. `12.78% ± 1.15%`, **`-2.61σ`** / **`-1.93σ`**), and higher in infinitesimal Petermann susceptibility (`chi_K = 5348` vs. `2422 ± 1243`, **`+2.35σ`** / **`+1.75σ`**).
+  - **Dirichlet $L(s, \chi_3, \chi_4, \chi_5)$ vs. 30× Exact-Prime Sign-Shuffled Nulls (Zero Density Confound):** Without the $s = 1$ pole, all three Dirichlet operators sit near the GUE Schur shear baseline (`32.3%–33.1%` vs. GUE `31.4%`) and show a consistent same-sign shift across all three characters (`T²%`: `+2.03σ, +1.22σ, +1.57σ`; `dPhi`: `-1.58σ, -1.10σ, -1.24σ`).
+
 ## Companion Zero-HPC Labs
 
 - **[turbulence-cascade-invariants](https://github.com/hugstr33s-art/turbulence-cascade-invariants)** ([DOI: 10.5281/zenodo.25108947](https://doi.org/10.5281/zenodo.25108947)) — Scale-safe, zero-extra-FFT algebraic 3D Subgrid-Scale (SGS) turbulence models from exact Cayley–Hamilton vortex-stretching invariants.
