@@ -1,5 +1,7 @@
 # `weil_neumann_lift` — Uncapped, Parameter-Free L-Function Spectral Lift & Deflated Matrix Pencil
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25108871.svg)](https://doi.org/10.5281/zenodo.25108871)
+
 A lightweight, self-contained Python module (`NumPy` + `SciPy`; `mpmath` optional) that extracts low-lying critical-line zeros, analytic BSD rank weights, horizon-shell positivity diagnostics, and subspace entanglement metrics directly from finite prime coefficients $a_p$ — **without evaluating $L(s)$ in the complex plane**.
 
 > **Scope & Honest Caveat:** This is a finite-cutoff numerical method and empirical diagnostic built on Weil's explicit formula. It verifies Weil positivity and lifts low-lying zeros inside a finite support window $[-L, L]$; it is **not** an analytic proof of RH, GRH, or BSD.
