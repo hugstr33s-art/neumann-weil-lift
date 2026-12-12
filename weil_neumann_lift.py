@@ -608,7 +608,7 @@ def audit_weierstrass_bad_primes(
     primes: np.ndarray,
 ) -> List[int]:
     """
-    Eq. 119: Fast O(pi(max_p)) Tate-minimality discriminant guard.
+    Fast O(pi(max_p)) Tate-minimality Weierstrass discriminant guard.
     Raises ValueError if Delta == 0 (singular curve). Returns any sieved prime p <= max_p
     that is provably a bad prime (v_p(Delta) < 12 or v_p(c4) < 4) yet missing from `conductor`.
     """
@@ -660,8 +660,8 @@ def preset_elliptic_curve(
 
 
 # ---------------------------------------------------------------------------
-# v0.3.1: Rank-Deflated Chebyshev-Weil Matrix Pencil (Eq. 111) &
-#         Zero-Hand-Picked Automatic Window Rule + 4-Layer Guard (Eqs. 102, 117)
+# v0.3.1: Rank-Deflated Chebyshev-Weil Matrix Pencil &
+#         Zero-Hand-Picked Automatic Window Rule + 4-Layer Integrity Guard
 # ---------------------------------------------------------------------------
 
 def blackman_hat(t_arr: np.ndarray, L0: float) -> np.ndarray:
@@ -713,7 +713,7 @@ def deflated_chebyshev_weil_pencil(
     max_poles: int = 5,
 ) -> Tuple[float, List[Dict[str, float]], float]:
     """
-    Eq. 111: Rank-Deflated Real-Symmetric Chebyshev-Weil Matrix Pencil.
+    Rank-Deflated Real-Symmetric Chebyshev-Weil Matrix Pencil.
       1. Annihilate gamma=0 exactly via S_tilde_k = S_k - 0.5*(S_{k+1} + S_{|k-1|}).
       2. Solve the real-symmetric Chebyshev-Hankel pencil (H0, H1) on S_tilde for gamma_1, gamma_2, ...
       3. Recover exact analytic rank r and zero multiplicities via linear least squares on S.
@@ -779,8 +779,8 @@ def auto_pencil_solve(
     max_poles: int = 5,
 ) -> Dict[str, object]:
     """
-    Eq. 117: Zero-hand-picked automatic window rule + Rank-Deflated Chebyshev-Weil Pencil
-    + Eq. 102 4-layer data-integrity guard.
+    Zero-hand-picked automatic window rule + Rank-Deflated Chebyshev-Weil Pencil
+    + 4-layer data-integrity guard.
       L_auto(N, P_max) = min(0.5*ln(P_max) - 0.02, max(1.30, 0.32*ln(N) + 0.85)), L0 = 0.50*L_auto.
     """
     p_eff = P_max if P_max is not None else (lifter.max_p if lifter.max_p is not None else 10000)
@@ -822,7 +822,7 @@ def auto_pencil_solve(
 def run_blind_audit() -> None:
     """Zero-hand-picked blind LMFDB audit across 13 real elliptic curves (6 seen + 7 unseen)."""
     t0 = time.perf_counter()
-    print("=== Zero-Hand-Picked Blind LMFDB Audit (Eqs. 102, 111, 117 | v0.3.1) ===")
+    print("=== Zero-Hand-Picked Blind LMFDB Audit (v0.3.1) ===")
     print("Fixed rule: L_auto = min(0.5*ln(P_max)-0.02, max(1.30, 0.32*ln(N)+0.85)), L0=0.50*L_auto, M=84, K=10\n")
     curves = [
         ("11a1",   True,  0, (0, -1, 1, -10, -20), 11),
@@ -935,7 +935,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Uncapped Neumann Pure-Prime Weil Laplacian Lifter (v0.3.1)")
     parser.add_argument("--benchmark", action="store_true", help="Run the GL(1)-GL(3) verification benchmark")
     parser.add_argument("--uncapped", action="store_true", help="Include high-L uncapped scaling ladders (GL(1) up to 234,855 primes, GL(3) up to L=4.0)")
-    parser.add_argument("--blind-audit", action="store_true", help="Run the 13-curve zero-hand-picked blind LMFDB audit (Eqs. 102, 111, 117)")
+    parser.add_argument("--blind-audit", action="store_true", help="Run the 13-curve zero-hand-picked blind LMFDB audit (~3-4s)")
     args = parser.parse_args()
     if args.blind_audit and not args.benchmark and not args.uncapped:
         run_blind_audit()

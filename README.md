@@ -6,21 +6,21 @@ A lightweight, self-contained Python module (`NumPy` + `SciPy`; `mpmath` optiona
 
 > **Scope & Honest Caveat:** This is a finite-cutoff numerical method and empirical diagnostic built on Weil's explicit formula. It verifies Weil positivity and lifts low-lying zeros inside a finite support window $[-L, L]$; it is **not** an analytic proof of RH, GRH, or BSD.
 >
-> **Honest Bad-Prime Floor:** While the built-in 4-layer guard catches prime-table horizon underflow, sign/Weil-positivity violations, and missing small bad primes (e.g., $p = 2$), omitting a single large ramified bad prime (such as $p = 389$) shifts $\lambda_{\min}(Q)$ by only $\sim 3\times 10^{-5}$ and can slip past spectral guards. Always verify bad primes against the curve discriminant $\Delta_E$ and ensure $P_{\max} \ge \lceil e^{2L} \rceil$.
+> **Bad-Prime Integrity Guard (`v0.3.1`):** Omitting a single large ramified bad prime (such as $p = 389$ on `389a1`) shifts $\lambda_{\min}(Q)$ by only $\sim 3\times 10^{-5}$ and can slip past purely spectral checks. As of `v0.3.1`, `preset_elliptic_curve(..., strict_discriminant=True)` automatically runs an $O(\pi(P_{\max}))$ Tate-minimality Weierstrass discriminant guard (`audit_weierstrass_bad_primes`, checking $v_p(\Delta_E) < 12$ or $v_p(c_4) < 4$) to reject omitted minimal bad primes while avoiding false alarms on non-minimal scaled models. Always supply a global minimal Weierstrass equation when possible and ensure $P_{\max} \ge \lceil e^{2L} \rceil$.
 
-## What's New in `v0.3.0`
+## What's New in `v0.3.1`
 
-1. **Rank-Deflated Real-Symmetric Chebyshev–Weil Matrix Pencil (`deflated_chebyshev_weil_pencil`, Eq. 111):** Algebraically annihilates the stationary $\gamma = 0$ central zero via $\tilde{S}_k = S_k - \tfrac{1}{2}(S_{k+1} + S_{|k-1|})$, then solves a real-symmetric Chebyshev–Hankel pencil $(H_0, H_1)$ to extract both non-trivial zeros $\gamma_1, \gamma_2, \dots$ and analytic BSD rank $r$ simultaneously from a **single** Weil matrix $Q_L$.
-2. **Zero-Hand-Picked Automatic Window Rule + 4-Layer Integrity Guard (`auto_pencil_solve`, Eqs. 102 & 117):** Replaces per-curve window tuning with one fixed conductor-driven rule — $L_{\text{auto}} = \min(\tfrac{1}{2}\ln P_{\max} - 0.02,\ \max(1.30,\ 0.32\ln N + 0.85))$, $L_0 = 0.50\,L_{\text{auto}}$, $M = 84$, $K = 10$ — scoring **13/13 clean passes** (including **7/7 brand-new unseen LMFDB curves**) with zero false alarms and $\max |r_{\text{est}} - r_{\text{true}}| = 0.0006$.
-3. **Explicit Prime-Table Horizon Guard (Bug Fix):** `NeumannWeilLifter` now tracks `max_p` and raises an explicit `ValueError` in `build_weil_matrix()` whenever $e^{2L} > \text{max\_p}$, eliminating the silent `ap.get(p, 0)` truncation bug from `v0.2.0`.
-4. **Built-In `--blind-audit` CLI:** Reproduces the full 13-curve zero-hand-picked LMFDB verification suite in seconds on a laptop CPU.
+1. **Tate-Minimality Weierstrass Discriminant Guard (`audit_weierstrass_bad_primes`):** Runs in $O(\pi(P_{\max}))$ inside `preset_elliptic_curve()` to catch missing ramified bad primes (e.g., omitted $p = 389$ on `389a1`) with zero false alarms on non-minimal scaled models (e.g., $u=2$ scaled `11a3`).
+2. **Rank-Deflated Real-Symmetric Chebyshev–Weil Matrix Pencil (`deflated_chebyshev_weil_pencil`):** Algebraically annihilates the stationary $\gamma = 0$ central zero via $\tilde{S}_k = S_k - \tfrac{1}{2}(S_{k+1} + S_{|k-1|})$, then solves a real-symmetric Chebyshev–Hankel pencil $(H_0, H_1)$ to extract both non-trivial zeros $\gamma_1, \gamma_2, \dots$ and analytic BSD rank $r$ simultaneously from a **single** Weil matrix $Q_L$.
+3. **Zero-Hand-Picked Automatic Window Rule + 4-Layer Integrity Guard (`auto_pencil_solve`):** Replaces per-curve window tuning with one fixed conductor-driven rule — $L_{\text{auto}} = \min(\tfrac{1}{2}\ln P_{\max} - 0.02,\ \max(1.30,\ 0.32\ln N + 0.85))$, $L_0 = 0.50\,L_{\text{auto}}$, $M = 84$, $K = 10$ — scoring **13/13 clean passes** on Ranks 0–3 (including **7/7 unseen LMFDB curves**) and cleanly recovering **Rank 4 (`234446a1`, $r_{\text{est}} = 4.0006$)** with zero tuning.
+4. **Explicit Prime-Table Horizon Guard:** `NeumannWeilLifter` tracks `max_p` and raises an explicit `ValueError` in `build_weil_matrix()` whenever $e^{2L} > \text{max\_p}$, preventing silent zero-padding truncation.
 
 ## Quickstart
 
 ```bash
-pip install numpy scipy          # mpmath optional (only for reference zetazero RMSE)
+pip install -r requirements.txt  # mpmath optional (only for reference zetazero RMSE)
 python3 weil_neumann_lift.py --benchmark
-python3 weil_neumann_lift.py --blind-audit            # 13-curve zero-hand-picked LMFDB audit
+python3 weil_neumann_lift.py --blind-audit            # ~3-4s: 13-curve zero-hand-picked LMFDB audit
 python3 weil_neumann_lift.py --benchmark --uncapped   # includes L=4.5..7.5 (up to 234,855 primes)
 ```
 
@@ -49,22 +49,35 @@ g3 = preset_gl3_sym2_delta(max_p=3100).lift_spectrum(M=300, L_half=4.0, delta=0.
 print("GL(3) first 6 zeros:", g3.eigenvalues[:6].round(4))
 ```
 
-## Verified Benchmarks (`v0.3.0`)
+## Verified Benchmarks (`v0.3.1`)
 
-### Zero-Hand-Picked Blind LMFDB Audit (`--blind-audit`, 13/13 Pass, 7/7 Unseen)
+### Zero-Hand-Picked Blind LMFDB Audit (`--blind-audit`, 13/13 Pass, 7/7 Unseen) + Rank 4 Check
 
 | Suite | Curves Tested | Window Rule | Clean Passes | Max $|r_{\text{est}} - r_{\text{true}}|$ | False Alarms |
 | --- | :---: | --- | :---: | :---: | :---: |
-| Seen + Unseen LMFDB (Ranks 0–3) | 13 (`11a1`–`5077a1`, incl. 7 unseen: `14a1`, `15a1`, `58a1`, `61a1`, `79a1`, `433a1`, `571b1`) | Fixed Eq. 117 (`L_auto`, `M=84`, `K=10`) | **13 / 13** (**7 / 7** unseen) | `0.0006` | `0` |
+| Seen + Unseen LMFDB (Ranks 0–3) | 13 (`11a1`–`5077a1`, incl. 7 unseen: `14a1`, `15a1`, `58a1`, `61a1`, `79a1`, `433a1`, `571b1`) | Fixed conductor rule (`L_auto`, `M=84`, `K=10`) | **13 / 13** (**7 / 7** unseen) | `0.0006` | `0` |
+| Unseen Rank 4 Check | `234446a1` ($N = 234446$, $P_{\max} = 18000$) | Same fixed rule (`L_auto = 4.807`, `M=84`) | **PASS** ($r_{\text{est}} = 4.0006$, $\gamma_1 = 1.75217$) | `0.0006` | `0` |
 
 ### Uncapped Spectral Lift (`--benchmark --uncapped`)
 
 | Family | $L$ / $M$ | Primes | Active $K$ (`rel`) | Zero Accuracy / BSD Rank Weight | Runtime |
 | --- | :---: | ---: | ---: | --- | ---: |
-| GL(1) Riemann $\zeta(s)$ | `3.5` / `180` | 183 | 59 (`53`) | RMSE `0.0303` (first 25), $S(V_K)=32.63$ vs $27.45\pm 0.88$ ($z=+5.86$) | `0.22 s` |
+| GL(1) Riemann $\zeta(s)$ | `3.5` / `180` | 183 | 59 (`53`) | RMSE `0.0303` (first 25), $S(V_K)=32.63$ vs $27.45\pm 0.88$ ($z=+5.86$) | `0.29 s` |
 | GL(1) Riemann $\zeta(s)$ | `7.5` / `1000` | 234,855 | 215 (`193`) | RMSE `0.00882` (193 interior zeros up to $\gamma \approx 396$) | `1.90 s` |
-| GL(2) Elliptic `11a3`–`5077a1` | `3.6–4.3` | 217–717 | 22–46 | $w_0 = 0.000,\ 1.087,\ 2.105,\ 3.058$ (Ranks 0–3) | `0.01–0.06 s` |
+| GL(2) Elliptic `11a3`–`5077a1` | `3.6–4.3` | 217–717 | 22–46 | $w_0 = 0.000,\ 1.087,\ 2.105,\ 3.058$ (Ranks 0–3) | `0.01–0.04 s` |
 | GL(3) $\mathrm{Sym}^2 \Delta$ | `4.0` / `300` | 429 | 263 | Cliff `166.6×`, first 6: `[7.3550, 10.4607, 12.8302, 15.8714, 16.8265, 19.1549]` | `0.21 s` |
+
+## References
+
+- A. Weil, *Comm. Sém. Math. Univ. Lund* **1952**, 252–265 (1952) — Explicit formula & positivity criterion.
+- J. Tate, *Lecture Notes in Math.* **476**, 33–52 (1975) — Algorithm for minimal Weierstrass models & bad primes.
+- A. M. Odlyzko, *Math. Comp.* **48**, 273–308 (1987) — Distribution of spacings between zeros of $\zeta(s)$.
+- The LMFDB Collaboration, *The L-functions and Modular Forms Database* ([lmfdb.org](https://www.lmfdb.org/)).
+
+## Companion Zero-HPC Labs
+
+- **[turbulence-cascade-invariants](https://github.com/hugstr33s-art/turbulence-cascade-invariants)** ([DOI: 10.5281/zenodo.25108947](https://doi.org/10.5281/zenodo.25108947)) — Scale-safe, zero-extra-FFT algebraic 3D Subgrid-Scale (SGS) turbulence models from exact Cayley–Hamilton vortex-stretching invariants.
+- **[yang-mills-lattice-invariants](https://github.com/hugstr33s-art/yang-mills-lattice-invariants)** ([DOI: 10.5281/zenodo.25108949](https://doi.org/10.5281/zenodo.25108949)) — Pure-NumPy/SciPy 3D & 4D SU(N) lattice Yang–Mills laboratory (zero-gauge-fixing Casimir ratio $R_{\text{Cas}}$, Brown–Woch over-relaxation, finite-$T$ deconfinement split, center vortices, Dyson RMT, and topology).
 
 ## Credits & Authorship
 
@@ -72,4 +85,4 @@ Created collaboratively by **Christopher Daniel Kelley** (research direction, fr
 
 ## License
 
-MIT License — see `LICENSE`.
+MIT License — see [LICENSE](LICENSE).
