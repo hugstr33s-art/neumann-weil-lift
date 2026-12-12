@@ -7,7 +7,7 @@ of a self-dual L-function (GL(1), GL(2), or GL(3)), this module builds the exact
 form Q_L in the orthonormal Neumann cosine basis on [-L, L] and restricts the free-particle
 interior Laplacian (-d^2/dx^2) to the active subspace V_K above the Weil eigenvalue cliff.
 
-v0.3.0 Uncapping & Conditioning Upgrades:
+v0.3.1 Uncapping & Conditioning Upgrades:
   1. Exact O(sqrt(M) * N_prime_powers) Baby-Step/Giant-Step BLAS Q_prime assembly (zero approximation),
      uncapping L from 4.3 (~717 primes) to L = 7.5 (234,855 primes, 193 interior zeros in ~1.9s).
   2. Vectorized C-speed scipy.special.digamma Archimedean kernels (mpmath now optional, used only
@@ -579,14 +579,68 @@ def preset_gl3_sym2_delta(max_p: int = 2000) -> NeumannWeilLifter:
     return NeumannWeilLifter("GL(3) Sym^2 Delta", coeff_fn, arch_fn, conductor=1, max_p=max_p)
 
 
+
+def weierstrass_discriminant(a1: int, a2: int, a3: int, a4: int, a6: int) -> Tuple[int, int]:
+    """Return exact integer (Delta, c4) for y^2 + a1*x*y + a3*y = x^3 + a2*x^2 + a4*x + a6."""
+    b2 = a1 * a1 + 4 * a2
+    b4 = 2 * a4 + a1 * a3
+    b6 = a3 * a3 + 4 * a6
+    b8 = a1 * a1 * a6 + 4 * a2 * a6 - a1 * a3 * a4 + a2 * a3 * a3 - a4 * a4
+    c4 = b2 * b2 - 24 * b4
+    delta = -b2 * b2 * b8 - 8 * (b4 ** 3) - 27 * (b6 ** 2) + 9 * b2 * b4 * b6
+    return delta, c4
+
+
+def _vp(n: int, p: int) -> int:
+    if n == 0:
+        return 10**9
+    v = 0
+    n = abs(n)
+    while n % p == 0:
+        n //= p
+        v += 1
+    return v
+
+
+def audit_weierstrass_bad_primes(
+    weierstrass: Tuple[int, int, int, int, int],
+    conductor: int,
+    primes: np.ndarray,
+) -> List[int]:
+    """
+    Eq. 119: Fast O(pi(max_p)) Tate-minimality discriminant guard.
+    Raises ValueError if Delta == 0 (singular curve). Returns any sieved prime p <= max_p
+    that is provably a bad prime (v_p(Delta) < 12 or v_p(c4) < 4) yet missing from `conductor`.
+    """
+    delta, c4 = weierstrass_discriminant(*weierstrass)
+    if delta == 0:
+        raise ValueError(f"Singular Weierstrass equation (Delta = 0) for coefficients {weierstrass}.")
+    missing: List[int] = []
+    for p_raw in primes:
+        p = int(p_raw)
+        if delta % p == 0 and conductor % p != 0:
+            # Tate minimality check: if v_p(Delta) < 12 or v_p(c4) < 4, model is minimal at p -> p MUST divide N
+            if _vp(delta, p) < 12 or _vp(c4, p) < 4:
+                missing.append(p)
+    return missing
+
+
 def preset_elliptic_curve(
     label: str,
     weierstrass: Tuple[int, int, int, int, int],
     conductor: int,
     max_p: int = 6000,
+    strict_discriminant: bool = True,
 ) -> NeumannWeilLifter:
     """GL(2) Rational elliptic curve L(E, s) centered at s = 1 (shifted to 1/2)."""
     primes = sieve_primes(max_p)
+    if strict_discriminant:
+        missing_bad = audit_weierstrass_bad_primes(weierstrass, conductor, primes)
+        if missing_bad:
+            raise ValueError(
+                f"Discriminant bad-prime mismatch for {label} (N={conductor}): "
+                f"provably minimal bad prime(s) {missing_bad} divide Delta_E but not conductor N."
+            )
     ap = elliptic_curve_ap(*weierstrass, primes)
     bad = {int(p) for p in primes if conductor % int(p) == 0}
 
@@ -606,7 +660,7 @@ def preset_elliptic_curve(
 
 
 # ---------------------------------------------------------------------------
-# v0.3.0: Rank-Deflated Chebyshev-Weil Matrix Pencil (Eq. 111) &
+# v0.3.1: Rank-Deflated Chebyshev-Weil Matrix Pencil (Eq. 111) &
 #         Zero-Hand-Picked Automatic Window Rule + 4-Layer Guard (Eqs. 102, 117)
 # ---------------------------------------------------------------------------
 
@@ -768,7 +822,7 @@ def auto_pencil_solve(
 def run_blind_audit() -> None:
     """Zero-hand-picked blind LMFDB audit across 13 real elliptic curves (6 seen + 7 unseen)."""
     t0 = time.perf_counter()
-    print("=== Zero-Hand-Picked Blind LMFDB Audit (Eqs. 102, 111, 117 | v0.3.0) ===")
+    print("=== Zero-Hand-Picked Blind LMFDB Audit (Eqs. 102, 111, 117 | v0.3.1) ===")
     print("Fixed rule: L_auto = min(0.5*ln(P_max)-0.02, max(1.30, 0.32*ln(N)+0.85)), L0=0.50*L_auto, M=84, K=10\n")
     curves = [
         ("11a1",   True,  0, (0, -1, 1, -10, -20), 11),
@@ -819,7 +873,7 @@ def run_benchmark(uncapped: bool = False) -> None:
     except ImportError:
         has_mp = False
 
-    print("=== Neumann Pure-Prime Weil Laplacian Benchmark (v0.3.0) ===\n")
+    print("=== Neumann Pure-Prime Weil Laplacian Benchmark (v0.3.1) ===\n")
 
     # 1. GL(1) Riemann zeta(s) — standard + uncapped high-L ladder
     z_lifter = preset_zeta()
@@ -878,7 +932,7 @@ def run_benchmark(uncapped: bool = False) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Uncapped Neumann Pure-Prime Weil Laplacian Lifter (v0.3.0)")
+    parser = argparse.ArgumentParser(description="Uncapped Neumann Pure-Prime Weil Laplacian Lifter (v0.3.1)")
     parser.add_argument("--benchmark", action="store_true", help="Run the GL(1)-GL(3) verification benchmark")
     parser.add_argument("--uncapped", action="store_true", help="Include high-L uncapped scaling ladders (GL(1) up to 234,855 primes, GL(3) up to L=4.0)")
     parser.add_argument("--blind-audit", action="store_true", help="Run the 13-curve zero-hand-picked blind LMFDB audit (Eqs. 102, 111, 117)")
