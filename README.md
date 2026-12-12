@@ -137,3 +137,23 @@ MIT License — see [LICENSE](LICENSE).
 - **Pass 113.1B (Signed Hashimoto $B_{\pm J}$ Finite-Size Scaling across Exact $p_c = 0.250$, `c = 4.0`, `N = 80, 140, 200`):** Below $p_c$, `K_1/K_bulk` shrinks monotonically with $N$ (`0.194x -> 0.131x -> 0.040x` at `p = 0.10`, `|Im| = 0.000`); across `p = 0.20 -> 0.23 -> 0.25`, `K_1/K_bulk` jumps `3.1x` (`0.241x -> 0.748x`) as `|Im|` detaches from zero and Mattis overlap vanishes as $1/\sqrt{N}$ above $p_c$.
 - **Pass 114.1 (Planted $k$-Clique Detection & Vertex Recovery, `N = 150`, `c = 4.0`):** `0.0%` false positives on pure ER null (vs. `60.0%` Adjacency false positives), `75.0%` Precision@4 (`+20%` over Adjacency), and **`100.0%` vertex recovery** for `k = 5..8` (`K_2/K_bulk = 0.036x` at `k = 8`, `|Im| = 0.000`); reveals that for `k >= 5` the clique overtakes the Perron mode (`k = 0`).
 - **Pass 113.2 & 114.2 (3D Anderson Quantum Phase Compass Scaling `L = 4..7`, up to `343x343`):** Combined product $\Pi = T^2\% \cdot \mathcal{F}_{\text{NA}}$ delivers `650x` dynamic range at `L = 6` (`W = 4 -> 30`) with a near-zero RG slope right at $W_c = 16.5$ (`d(log Pi)/dL = -0.039`), and dimensionless $\Pi_{\text{dim}} = L^2 T^2\% \cdot \mathcal{F}_{\text{NA}}$ maintains **`553.4x` contrast** at `L = 7` (`W = 8 -> 28`, vs. `6.1x` for $L^2 T^2\%$ alone).
+---
+
+## 22-Sense Operator Library, Strict Null Falsifications & Cross-Domain Audits (Passes 91–128)
+
+This repository now bundles **`audits/operator_senses_v5.py`** — a pure-NumPy/SciPy library of **22 quintuple-hardened non-normal, geometric, manifold, and synergy operator senses** verified across **39/39 adversarial red-team traps** (Rounds 1–5) and **13 documented falsifications**.
+
+### Verified Number-Theory Null Guards & Cross-Domain Spectral Results in `audits/`
+- **Honest Weil / Dirichlet Null Falsifications (Passes 106–124, Falsifications #7 & #8):** Benchmarking against PNT-matched Cramér nulls and periodic $\pm 1 \pmod q$ nulls removes `99.6%` of naive i.i.d.-shuffle apparent signals (`χ₁₁ z = +115.25 → −0.41`). Senses #17, #18, and #19 remain strictly null on $\chi_{11}$ vs. periodic mod-11 nulls (`#19 z = +0.00, p = 1.000`).
+- **3D Anderson Localization & Quantum Chaos (Passes 112–124):** Combined Quantum Phase Compass spans `1,663.7×` (3D QChaos) and `553.4×` (3D Anderson `L=7`); Sense #17 `RepOv` acts as a zero-twist 3D Anderson FSS order parameter (`16.8×` at `L=7`, crossing at $W_c pprox 16.5$), and Sense #20 mid-band kNN cross-purity dips directly at $W_c = 16.5$ (`0.516 → 0.281 → 0.438`).
+- **Sparse $\pm J$ Spin Glass vs. Zero-Frustration Mattis Gauge Null (Falsification #12, Passes 121–125):** Raw `+J/−J` edge leakage fails against a zero-frustration Mattis gauge transform, whereas gauge-invariant Hashimoto Perron `K/K_bulk` (#13) passes at `+31.86σ / +27.22σ` and **Sense #19 transient growth** explodes to **`+89.39σ`** (dense `p=0.40`, `6.2×` cascade jump) and exhibits a clean FSS slope sign-flip across $p_c = 0.25$ on sparse ER graphs (`-0.283 → +0.267`, `+20.62σ` at `N=220`).
+- **Geometric Reasoning & Zero-Replay Continual Learning (Passes 118–127):** Sense #17 Gram orthogonality + Sense #22 flux balance lift 3-task modular grokking from `2.2%/1.6%/0.0%` to **`98.9%/96.2%/97.3%`**, achieve **`0.0%` zero-replay forgetting** across 5 sequential modular tasks, continuous 2D $O(2)$ (`0.999/0.999/0.998`), and non-Abelian 3D $SO(3)$ quaternion rotations (`0.966/0.968/0.968`).
+
+### 1-Command Zero-HPC Reproducibility
+```bash
+# 1. Run the Pass 125 Spin-Glass #19 FSS + 5-task capacity wall + Sense #21 audit
+python3 audits/pass125_fss_cascade_capacity_wall_and_s21_upgrade.py
+
+# 2. Run the Pass 128 Round-5 adversarial red-team suite (8/8 PASS, 39/39 cumulative)
+python3 audits/pass128_v5_upgrade_and_round5_redteam.py
+```
