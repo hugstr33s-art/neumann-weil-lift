@@ -139,9 +139,9 @@ MIT License — see [LICENSE](LICENSE).
 - **Pass 113.2 & 114.2 (3D Anderson Quantum Phase Compass Scaling `L = 4..7`, up to `343x343`):** Combined product $\Pi = T^2\% \cdot \mathcal{F}_{\text{NA}}$ delivers `650x` dynamic range at `L = 6` (`W = 4 -> 30`) with a near-zero RG slope right at $W_c = 16.5$ (`d(log Pi)/dL = -0.039`), and dimensionless $\Pi_{\text{dim}} = L^2 T^2\% \cdot \mathcal{F}_{\text{NA}}$ maintains **`553.4x` contrast** at `L = 7` (`W = 8 -> 28`, vs. `6.1x` for $L^2 T^2\%$ alone).
 ---
 
-## 22-Sense Operator Library, Strict Null Falsifications & Cross-Domain Audits (Passes 91–128)
+## 22-Sense Operator Library, Strict Null Falsifications & Cross-Domain Audits (Passes 91–132)
 
-This repository now bundles **`audits/operator_senses_v5.py`** — a pure-NumPy/SciPy library of **22 quintuple-hardened non-normal, geometric, manifold, and synergy operator senses** verified across **39/39 adversarial red-team traps** (Rounds 1–5) and **13 documented falsifications**.
+This repository now bundles **`audits/operator_senses_v5.py`** — a pure-NumPy/SciPy library of **23 sextuple-hardened non-normal, geometric, manifold, and synergy operator senses** verified across **55/55 adversarial red-team traps** (Rounds 1–5) and **14 documented falsifications**.
 
 ### Verified Number-Theory Null Guards & Cross-Domain Spectral Results in `audits/`
 - **Honest Weil / Dirichlet Null Falsifications (Passes 106–124, Falsifications #7 & #8):** Benchmarking against PNT-matched Cramér nulls and periodic $\pm 1 \pmod q$ nulls removes `99.6%` of naive i.i.d.-shuffle apparent signals (`χ₁₁ z = +115.25 → −0.41`). Senses #17, #18, and #19 remain strictly null on $\chi_{11}$ vs. periodic mod-11 nulls (`#19 z = +0.00, p = 1.000`).
@@ -154,6 +154,8 @@ This repository now bundles **`audits/operator_senses_v5.py`** — a pure-NumPy/
 # 1. Run the Pass 125 Spin-Glass #19 FSS + 5-task capacity wall + Sense #21 audit
 python3 audits/pass125_fss_cascade_capacity_wall_and_s21_upgrade.py
 
-# 2. Run the Pass 128 Round-5 adversarial red-team suite (8/8 PASS, 39/39 cumulative)
+# 2. Run the Pass 128 Round-5 adversarial red-team suite (8/8 PASS, 55/55 cumulative)
 python3 audits/pass128_v5_upgrade_and_round5_redteam.py
 ```
+
+- **Passes 130–132 (Sense #23 + 55/55 Red-Team + Falsification #14):** Added `sense_operator_trajectory_alignment` (Sense #23, `dt`-invariant innovation regression), zero-cost Henrici pseudospectral masking guard in Sense #19, outlier-robust MAD `sense_null_falsifier`, and corner-gap-aware `sense_berry_holonomy`. Verify locally via `python3 audits/pass130_blindspot_hardening_and_round6_redteam.py` and `python3 audits/pass132_sense23_redteam_public.py`.
