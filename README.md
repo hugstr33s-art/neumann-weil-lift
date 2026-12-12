@@ -98,6 +98,13 @@ print("GL(3) first 6 zeros:", g3.eigenvalues[:6].round(4))
   - **Riemann $Q_\zeta$ vs. 30× Cramér PNT / 30× Local Jitter:** True primes remain more uniformly delocalized (`N·IPR = 2.275` vs. `2.474 ± 0.063`, **`-3.16σ`** Cramér / **`-2.48σ`** jitter), slightly more Schur-normal (`||T||²/||H||² = 9.79%` vs. `12.78% ± 1.15%`, **`-2.61σ`** / **`-1.93σ`**), and higher in infinitesimal Petermann susceptibility (`chi_K = 5348` vs. `2422 ± 1243`, **`+2.35σ`** / **`+1.75σ`**).
   - **Dirichlet $L(s, \chi_3, \chi_4, \chi_5)$ vs. 30× Exact-Prime Sign-Shuffled Nulls (Zero Density Confound):** Without the $s = 1$ pole, all three Dirichlet operators sit near the GUE Schur shear baseline (`32.3%–33.1%` vs. GUE `31.4%`) and show a consistent same-sign shift across all three characters (`T²%`: `+2.03σ, +1.22σ, +1.57σ`; `dPhi`: `-1.58σ, -1.10σ, -1.24σ`).
 
+## Pass 107: Weil Prime-Cutoff $L$-Scaling Audit & Unified Six-Domain Operator Atlas
+
+- **Scale-Growth Audit (`audits/pass107_unified_atlas_backscatter_and_weil_scaling.py`, $L = 3.0 \to 5.0$, `79 -> 2,466` primes):**
+  - **Riemann $Q_\zeta$ vs. 20× Cramér PNT:** `z(N·IPR)` (`-0.32σ -> -0.47σ -> +1.18σ -> -1.35σ`) and `z(T²%)` (`-0.14σ -> -4.12σ -> -0.66σ -> +4.91σ`) oscillate with $L$ (explicit-formula beat fluctuations rather than monotonic growth).
+  - **Dirichlet $\chi_3, \chi_4, \chi_5$ vs. 20× Exact-Prime Sign-Shuffles (Zero Density Confound):** `mean z(dPhi)` **grows monotonically at every cutoff (`-0.68σ -> -1.04σ -> -1.50σ -> -1.78σ`)**, while `mean z(T²%)` stays strongly positive across all four scales (`+1.50σ -> +1.63σ -> +2.36σ -> +2.07σ`).
+- **Unified Six-Domain Operator Atlas:** On the shared 5-axis operator space (`Effective Dim = 2.68 / 5`), **`Dirichlet Weil / GUE` $\leftrightarrow$ `3D NS Shear Halo`** emerge as mutual #1 cross-domain nearest neighbors (`d = 0.82`).
+
 ## Companion Zero-HPC Labs
 
 - **[turbulence-cascade-invariants](https://github.com/hugstr33s-art/turbulence-cascade-invariants)** ([DOI: 10.5281/zenodo.25108947](https://doi.org/10.5281/zenodo.25108947)) — Scale-safe, zero-extra-FFT algebraic 3D Subgrid-Scale (SGS) turbulence models from exact Cayley–Hamilton vortex-stretching invariants.
