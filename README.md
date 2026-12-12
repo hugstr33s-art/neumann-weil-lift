@@ -69,6 +69,12 @@ print("GL(3) first 6 zeros:", g3.eigenvalues[:6].round(4))
 | GL(2) Elliptic `11a3`–`5077a1` | `3.6–4.3` | 217–717 | 22–46 | $w_0 = 0.000,\ 1.087,\ 2.105,\ 3.058$ (Ranks 0–3) | `0.01–0.04 s` |
 | GL(3) $\mathrm{Sym}^2 \Delta$ | `4.0` / `300` | 429 | 263 | Cliff `166.6×`, first 6: `[7.3550, 10.4607, 12.8302, 15.8714, 16.8265, 19.1549]` | `0.21 s` |
 
+### Automorphy Positivity Sensitivity, Error Decomposition & Exact $2\sqrt{k}$ Prime Staircase (Passes 83–90)
+
+- **Horizon vs. Basis Error Decomposition & Certifier Guardrail:** A 2-point or 3-point horizon-squeeze filter (`g_hor < 0.05`) certifies `GL(1)` $\zeta(s)$ zeros cleanly (`35/35`, `med|err| = 0.0196` when $M$ scales with $L$), but **fails on `GL(2)` / `GL(3)`** due to accidental stationary crossings on denser higher-degree spectra — so no blind `--certify-zeros` flag is enabled for higher degree. Separating basis drift ($M \to 1.25M$) from horizon drift ($L \to 0.95L$) shows pushing $M = 260 \to 400$ cuts `11a1` and `Sym^2 Delta` basis drift `4–8x` (`0.019–0.024`), leaving them purely prime-horizon limited.
+- **Zero-Tolerance Automorphy Null:** Randomly shuffling even **1.0%** of `11a1`'s Frobenius traces $a_p$ (preserving the exact Sato–Tate distribution) breaks Weil positivity immediately ($\lambda_{\min}(Q) = -0.1023$, `10` negative modes; `100%` shuffle $\to -7.375$), and flipping just 3 small primes (`p = 2, 3, 5`: `-2.951`) violates positivity harder than flipping 100 large primes (`p > 500`: `-2.175`).
+- **Exact Quantized $2\sqrt{k}$ Single-Prime Staircase:** Flipping one prime $p$ at a time and normalizing $|\lambda_{\min}(Q)|$ by $|c_p|\ln(p)/\sqrt{p}$ locks to an exact degree-independent staircase $2\sqrt{k}$ across `GL(1)`, `GL(2)`, and `GL(3)`: **`2.000`** ($2\sqrt{1}$) for $p > e^L$, **`2.828`** ($2\sqrt{2}$) for $p \in (e^{L/2}, e^L)$, and **`3.464`** ($2\sqrt{3}$) for $p < e^{L/2}$.
+
 ## References
 
 - A. Weil, *Comm. Sém. Math. Univ. Lund* **1952**, 252–265 (1952) — Explicit formula & positivity criterion.
