@@ -124,3 +124,10 @@ Created collaboratively by **Christopher Daniel Kelley** (research direction, fr
 ## License
 
 MIT License — see [LICENSE](LICENSE).
+
+### Passes 109–112: Dirichlet Mechanism Dissection (Falsification #8) & Cross-Domain Combined Operators (`audits/pass109..112_*.py`)
+- **Pass 109.1A–C & Pass 111.2 (Falsification #8 — Periodic Mod-$q$ Null & `L = 6.2` Closure):**
+  - Locking all small primes $p \le 100$ and shuffling only $p > 100$ preserves `+4.54sigma (T^2%) / -3.30sigma (dPhi)`, and larger prime conductors ($\chi_{11,13,17,19,23}$) reach `+5.45sigma / -6.03sigma` vs. i.i.d. sign shuffles.
+  - However, testing against **non-multiplicative balanced periodic $\pm 1 \pmod q$ maps** eliminates >80% of that gap (`+1.25sigma / -1.08sigma`), and extending to `L = 6.2` (`21,455` primes, 8 prime conductors, 40 periodic nulls each) shows `Z(dPhi)` stalls/reverses (`-1.42 -> -0.34` on 5-big-$q$; `-1.23sigma` plateau on 8-prime), leaving only a modest non-diverging `+1.74sigma..+2.36sigma` `T^2%` plateau.
+- **Pass 110.3 & 112.2 (Combined Shear-to-Curvature Invariant $\Xi = T^2\% / \mathcal{F}_{\text{NA}}$):** On 3D Quantum Chaos (`L = 5`, 3-seed median), `F_NA` collapses `129x` as `T^2%` rises `10x`, giving **`1,663.7x` dynamic range** (`Xi: 0.0031 -> 5.1574`) and `126.0x` across 3D Anderson (`W = 2 -> 30`, where `F_NA` drops `358x`).
+- **Pass 110.4 & 112.3 (Twist-Free Hashimoto $B_{\pm J}$ Real-Axis + Petermann Detector):** Unifies sparse SBM community detection (`100.0%` blind counting across `q = 1, 2, 3` with zero knowledge of $\sqrt{c}$) and sparse frustrated $\pm J$ spin glasses (`p = 0.00 -> 0.40`: real-axis lock `|Im| = 0.000` with `K_1/K_bulk = 0.046x -> 0.109x`, exploding `18.4x` to `K_1 = 30.14` / `0.654x` across the spin-glass melting threshold `p = 0.15 -> 0.25`).
