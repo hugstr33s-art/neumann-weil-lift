@@ -1,0 +1,287 @@
+{
+  "pass": 114,
+  "elapsed_s": 26.22,
+  "114_1_planted_clique": {
+    "k=0": {
+      "comb_det_pct": 0.0,
+      "naive_h_det_pct": 0.0,
+      "adj_det_pct": 60.0,
+      "K2_over_Kbulk_med": 0.332,
+      "Im_lam2_mean": 0.483,
+      "hash_prec_at_k": null,
+      "adj_prec_at_k": null
+    },
+    "k=4": {
+      "comb_det_pct": 0.0,
+      "naive_h_det_pct": 0.0,
+      "adj_det_pct": 100.0,
+      "K2_over_Kbulk_med": 0.379,
+      "Im_lam2_mean": 0.336,
+      "hash_prec_at_k": 75.0,
+      "adj_prec_at_k": 55.0
+    },
+    "k=5": {
+      "comb_det_pct": 0.0,
+      "naive_h_det_pct": 20.0,
+      "adj_det_pct": 100.0,
+      "K2_over_Kbulk_med": 0.397,
+      "Im_lam2_mean": 0.498,
+      "hash_prec_at_k": 100.0,
+      "adj_prec_at_k": 100.0
+    },
+    "k=6": {
+      "comb_det_pct": 80.0,
+      "naive_h_det_pct": 100.0,
+      "adj_det_pct": 100.0,
+      "K2_over_Kbulk_med": 0.133,
+      "Im_lam2_mean": 0.0,
+      "hash_prec_at_k": 100.0,
+      "adj_prec_at_k": 100.0
+    },
+    "k=7": {
+      "comb_det_pct": 80.0,
+      "naive_h_det_pct": 100.0,
+      "adj_det_pct": 100.0,
+      "K2_over_Kbulk_med": 0.17,
+      "Im_lam2_mean": 0.0,
+      "hash_prec_at_k": 100.0,
+      "adj_prec_at_k": 100.0
+    },
+    "k=8": {
+      "comb_det_pct": 100.0,
+      "naive_h_det_pct": 100.0,
+      "adj_det_pct": 100.0,
+      "K2_over_Kbulk_med": 0.036,
+      "Im_lam2_mean": 0.0,
+      "hash_prec_at_k": 100.0,
+      "adj_prec_at_k": 100.0
+    }
+  },
+  "114_2_anderson_L7": {
+    "W=8.0": {
+      "L=4": {
+        "G_schur": 48.385,
+        "F_NA": 0.36756,
+        "Pi": 1.10152,
+        "Pi_dim": 17.6243,
+        "N_IPR": 4.36
+      },
+      "L=5": {
+        "G_schur": 49.416,
+        "F_NA": 0.29496,
+        "Pi": 0.58646,
+        "Pi_dim": 14.6616,
+        "N_IPR": 4.99
+      },
+      "L=6": {
+        "G_schur": 49.115,
+        "F_NA": 0.16671,
+        "Pi": 0.22898,
+        "Pi_dim": 8.2433,
+        "N_IPR": 5.45
+      },
+      "L=7": {
+        "G_schur": 50.461,
+        "F_NA": 0.56101,
+        "Pi": 0.58272,
+        "Pi_dim": 28.5533,
+        "N_IPR": 5.6
+      },
+      "d_logPiDim_dL": 0.087,
+      "d_logPi_dL": -0.285
+    },
+    "W=12.0": {
+      "L=4": {
+        "G_schur": 30.85,
+        "F_NA": 0.11243,
+        "Pi": 0.21963,
+        "Pi_dim": 3.5141,
+        "N_IPR": 6.53
+      },
+      "L=5": {
+        "G_schur": 31.967,
+        "F_NA": 0.08948,
+        "Pi": 0.11228,
+        "Pi_dim": 2.8071,
+        "N_IPR": 8.25
+      },
+      "L=6": {
+        "G_schur": 31.264,
+        "F_NA": 0.17458,
+        "Pi": 0.14943,
+        "Pi_dim": 5.3795,
+        "N_IPR": 9.5
+      },
+      "L=7": {
+        "G_schur": 32.276,
+        "F_NA": 0.29503,
+        "Pi": 0.19433,
+        "Pi_dim": 9.5223,
+        "N_IPR": 10.96
+      },
+      "d_logPiDim_dL": 0.364,
+      "d_logPi_dL": -0.008
+    },
+    "W=15.0": {
+      "L=4": {
+        "G_schur": 22.517,
+        "F_NA": 0.04005,
+        "Pi": 0.05635,
+        "Pi_dim": 0.9016,
+        "N_IPR": 9.11
+      },
+      "L=5": {
+        "G_schur": 23.428,
+        "F_NA": 0.04156,
+        "Pi": 0.03896,
+        "Pi_dim": 0.974,
+        "N_IPR": 12.29
+      },
+      "L=6": {
+        "G_schur": 22.778,
+        "F_NA": 0.04902,
+        "Pi": 0.03105,
+        "Pi_dim": 1.1177,
+        "N_IPR": 15.15
+      },
+      "L=7": {
+        "G_schur": 23.579,
+        "F_NA": 0.09648,
+        "Pi": 0.04705,
+        "Pi_dim": 2.3052,
+        "N_IPR": 17.8
+      },
+      "d_logPiDim_dL": 0.295,
+      "d_logPi_dL": -0.077
+    },
+    "W=16.5": {
+      "L=4": {
+        "G_schur": 19.457,
+        "F_NA": 0.02779,
+        "Pi": 0.03466,
+        "Pi_dim": 0.5545,
+        "N_IPR": 10.63
+      },
+      "L=5": {
+        "G_schur": 20.246,
+        "F_NA": 0.0488,
+        "Pi": 0.03954,
+        "Pi_dim": 0.9885,
+        "N_IPR": 15.18
+      },
+      "L=6": {
+        "G_schur": 19.657,
+        "F_NA": 0.03575,
+        "Pi": 0.01929,
+        "Pi_dim": 0.6943,
+        "N_IPR": 18.14
+      },
+      "L=7": {
+        "G_schur": 20.37,
+        "F_NA": 0.09899,
+        "Pi": 0.04089,
+        "Pi_dim": 2.0036,
+        "N_IPR": 21.62
+      },
+      "d_logPiDim_dL": 0.35,
+      "d_logPi_dL": -0.022
+    },
+    "W=18.0": {
+      "L=4": {
+        "G_schur": 16.931,
+        "F_NA": 0.02909,
+        "Pi": 0.03133,
+        "Pi_dim": 0.5013,
+        "N_IPR": 11.82
+      },
+      "L=5": {
+        "G_schur": 17.619,
+        "F_NA": 0.03912,
+        "Pi": 0.02879,
+        "Pi_dim": 0.7197,
+        "N_IPR": 17.56
+      },
+      "L=6": {
+        "G_schur": 17.085,
+        "F_NA": 0.0237,
+        "Pi": 0.01131,
+        "Pi_dim": 0.4072,
+        "N_IPR": 21.69
+      },
+      "L=7": {
+        "G_schur": 17.725,
+        "F_NA": 0.07142,
+        "Pi": 0.02621,
+        "Pi_dim": 1.2843,
+        "N_IPR": 29.93
+      },
+      "d_logPiDim_dL": 0.225,
+      "d_logPi_dL": -0.147
+    },
+    "W=22.0": {
+      "L=4": {
+        "G_schur": 12.1,
+        "F_NA": 0.01762,
+        "Pi": 0.01333,
+        "Pi_dim": 0.2133,
+        "N_IPR": 15.82
+      },
+      "L=5": {
+        "G_schur": 12.58,
+        "F_NA": 0.01047,
+        "Pi": 0.00529,
+        "Pi_dim": 0.1321,
+        "N_IPR": 24.68
+      },
+      "L=6": {
+        "G_schur": 12.169,
+        "F_NA": 0.03058,
+        "Pi": 0.00984,
+        "Pi_dim": 0.3544,
+        "N_IPR": 34.93
+      },
+      "L=7": {
+        "G_schur": 12.647,
+        "F_NA": 0.02142,
+        "Pi": 0.00549,
+        "Pi_dim": 0.269,
+        "N_IPR": 49.78
+      },
+      "d_logPiDim_dL": 0.168,
+      "d_logPi_dL": -0.204
+    },
+    "W=28.0": {
+      "L=4": {
+        "G_schur": 7.864,
+        "F_NA": 0.00737,
+        "Pi": 0.00368,
+        "Pi_dim": 0.0589,
+        "N_IPR": 21.16
+      },
+      "L=5": {
+        "G_schur": 8.187,
+        "F_NA": 0.01034,
+        "Pi": 0.00342,
+        "Pi_dim": 0.0856,
+        "N_IPR": 38.25
+      },
+      "L=6": {
+        "G_schur": 7.902,
+        "F_NA": 0.01091,
+        "Pi": 0.00236,
+        "Pi_dim": 0.0851,
+        "N_IPR": 59.41
+      },
+      "L=7": {
+        "G_schur": 8.227,
+        "F_NA": 0.00617,
+        "Pi": 0.00105,
+        "Pi_dim": 0.0516,
+        "N_IPR": 86.53
+      },
+      "d_logPiDim_dL": -0.04,
+      "d_logPi_dL": -0.413
+    }
+  },
+  "114_2_L7_dr_Pi_dim": 553.36
+}
