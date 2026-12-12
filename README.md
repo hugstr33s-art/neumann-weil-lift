@@ -105,6 +105,13 @@ print("GL(3) first 6 zeros:", g3.eigenvalues[:6].round(4))
   - **Dirichlet $\chi_3, \chi_4, \chi_5$ vs. 20× Exact-Prime Sign-Shuffles (Zero Density Confound):** `mean z(dPhi)` **grows monotonically at every cutoff (`-0.68σ -> -1.04σ -> -1.50σ -> -1.78σ`)**, while `mean z(T²%)` stays strongly positive across all four scales (`+1.50σ -> +1.63σ -> +2.36σ -> +2.07σ`).
 - **Unified Six-Domain Operator Atlas:** On the shared 5-axis operator space (`Effective Dim = 2.68 / 5`), **`Dirichlet Weil / GUE` $\leftrightarrow$ `3D NS Shear Halo`** emerge as mutual #1 cross-domain nearest neighbors (`d = 0.82`).
 
+## Pass 108: Senses #10–#12 (`operator_senses_v2.py`) & Unified Seven-Domain Global Operator Atlas
+
+- **Upgraded 12-Sense Library (`audits/operator_senses_v2.py`, `audits/pass108_senses_v2_seven_domain_atlas.py`):** Added Scale-Flow RG-Derivative (Sense #10), Directional/Non-Reciprocal Asymmetry (Sense #11), and Live Cross-Domain Metric Atlas (Sense #12).
+- **Global `216×216` 3D NS Advection–Diffusion Operator (`L_adv = u·∇ - ν∇²`):** High-Re turbulent flow (`nu=0.08`) reaches `T² = 22.56%`, `Cross/G = 0.420`, `K_p90 = 1,127.3`, `A_max = 87.03`, with **`85.4%` non-reciprocal Petermann asymmetry** under velocity reversal (`+u` vs. `-u`), collapsing `12.6×` in `T²` (`1.79%`) in the viscous regime (`nu=0.60`).
+- **5-Character Dirichlet Scale-Flow (`chi_3, 4, 5, 7, 8`, $L = 3.0 \to 5.4$, up to `5,038` primes):** Against exact-prime sign-shuffled nulls (zero density confound), `mean z(dPhi)` grows strictly monotonically with slope `-0.536` (**$R^2 = 0.975$**), reaching combined Stouffer **`-5.57σ`** (`+5.43σ` on `T²%`) at $L = 5.4$.
+- **Complete Seven-Domain Global $N\times N$ Atlas:** Bringing Domain #7 (Sparse Random Graphs / SBM) onto the shared 5-axis global operator space captures **`97.6%` of all cross-domain variance in 3 axes** (`Effective Dim = 2.28 / 5`): `3D Anderson Metal <-> 3D Quantum Chaos` (`d=0.26`), `SBM <-> Deconfined 4D SU(3)` (`d=0.78`), and `Global 3D NS Turbulence <-> Weil/GUE` at the high-non-normality frontier.
+
 ## Companion Zero-HPC Labs
 
 - **[turbulence-cascade-invariants](https://github.com/hugstr33s-art/turbulence-cascade-invariants)** ([DOI: 10.5281/zenodo.25108947](https://doi.org/10.5281/zenodo.25108947)) — Scale-safe, zero-extra-FFT algebraic 3D Subgrid-Scale (SGS) turbulence models from exact Cayley–Hamilton vortex-stretching invariants.
