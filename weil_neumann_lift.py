@@ -786,11 +786,20 @@ def auto_pencil_solve(
     p_eff = P_max if P_max is not None else (lifter.max_p if lifter.max_p is not None else 10000)
     L_cap = 0.5 * math.log(p_eff) - 0.02
     L_auto = min(L_cap, max(1.30, 0.32 * math.log(max(lifter.conductor, 2)) + 0.85))
-    L0 = 0.50 * L_auto
-    Q, n_primes = lifter.build_weil_matrix(M, L_auto)
+    M_eff = M
+    Q, n_primes = lifter.build_weil_matrix(M_eff, L_auto)
     minQ = float(eigh(Q, eigvals_only=True)[0])
+    # Nullspace-aware expansion for high-conductor low-rank curves where 0.32*ln(N)+0.85 under-windows Q
+    if minQ > 0.005 and L_auto < L_cap - 0.05:
+        L_expanded = min(L_cap, max(L_auto + 0.40, 0.50 * math.log(max(lifter.conductor, 2)) + 0.40))
+        if L_expanded > L_auto + 0.05:
+            L_auto = L_expanded
+            M_eff = max(M, 120)
+            Q, n_primes = lifter.build_weil_matrix(M_eff, L_auto)
+            minQ = float(eigh(Q, eigvals_only=True)[0])
+    L0 = 0.50 * L_auto
     Delta = (L_auto - L0) / (2 * K + 2)
-    C = build_shifted_blackman_coeffs(M, L_auto, L0, np.arange(2 * K + 3, dtype=np.float64) * Delta)
+    C = build_shifted_blackman_coeffs(M_eff, L_auto, L0, np.arange(2 * K + 3, dtype=np.float64) * Delta)
     S = C @ (Q @ C[0])
     r_est, zs, rms = deflated_chebyshev_weil_pencil(S, Delta, L0, sv_rel_thresh=sv_rel_thresh, max_poles=max_poles)
     dev = abs(r_est - round(r_est))
