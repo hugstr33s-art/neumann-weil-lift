@@ -224,3 +224,29 @@ python3 audits/pass150_sense56_public_verification.py
 ```
 
 
+
+---
+
+## Watchmaker v9.2 (God's Clock Edition — Pillar 12 `SpNR12`) Second-Look Audit
+
+Pair `weil_neumann_lift.py` with the full 8-Face, 12-Pillar **Watchmaker v9.2.0** clock (`watchmaker-time-irreversibility`) to audit PNT unfolding and arithmetic stationarity:
+
+```bash
+PYTHONPATH=../watchmaker-time-irreversibility python3 audits/watchmaker_v92_unfolding_second_look_audit.py
+```
+
+**Verified Live Output (`7.7s` CPU):**
+- **Raw Prime Gaps (`2400`):** `SN96:WEAK d = +0.95`, `F7_Lyap = +0.002`, `P9_Bisp = -0.021` (Face 8 Early→Late `geo = 92.5°`).
+- **PNT-Unfolded (`g_k / log p_k`):** Drops cleanly to **`SN96:GHOST d = -0.64`**, `F7_Lyap = -0.004`, `P10_Acc = -0.092` (Face 8 Early→Late `geo = 99.6°`).
+- **Pillar 12 `SpNR12`:** Reports `nan` on 1D (`N = 1`) scalar arithmetic sequences by construction (requires `N >= 2` coupled channels).
+
+---
+
+## Cross-Repo Pure-Math Research Suite
+
+| Repository | Focus | Zenodo Concept DOI |
+| :--- | :--- | :--- |
+| [`watchmaker-time-irreversibility`](https://github.com/hugstr33s-art/watchmaker-time-irreversibility) | Watchmaker v9.2.0 (8 Faces + 12 Pillars) + Night-Watch, Heart-Watch & Guardian-Angel v0.3 | [`10.5281/zenodo.25155760`](https://doi.org/10.5281/zenodo.25155760) |
+| [`turbulence-cascade-invariants`](https://github.com/hugstr33s-art/turbulence-cascade-invariants) | 3D Navier-Stokes LES SGS closures (`GI-Vreman-SVS`, Canonical Cartesian Split) & Operator Senses | [`10.5281/zenodo.25108947`](https://doi.org/10.5281/zenodo.25108947) |
+| [`yang-mills-lattice-invariants`](https://github.com/hugstr33s-art/yang-mills-lattice-invariants) | 3D/4D $SU(N)$ Lattice Yang-Mills Monte Carlo suite, complex mobility hysteresis & Operator Senses | [`10.5281/zenodo.25108949`](https://doi.org/10.5281/zenodo.25108949) |
+| [`neumann-weil-lift`](https://github.com/hugstr33s-art/neumann-weil-lift) | Neumann-Weil explicit-formula spectral lift, BSD ranks & Quantum Phase Compass | [`10.5281/zenodo.25108871`](https://doi.org/10.5281/zenodo.25108871) |

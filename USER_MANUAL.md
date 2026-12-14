@@ -60,3 +60,13 @@ PYTHONPATH=/path/to/watchmaker-time-irreversibility python3 audits/watchmaker_v9
 **Verified Second-Look Findings:**
 - **Elliptic Curve Sato-Tate (`11a1`, `37a1`, `389a1`):** All v9.0 probes sit flat at zero (`F7_Lyap = -0.002`, `P9_Bisp = -0.032`, `P10_Acc = -0.009`, `TL = +0.000`, `Chrp = -0.027`).
 - **PNT-Unfolded Prime Gaps (`g_k / log p_k`):** Reduces `SN96` from `WEAK (d = +0.95)` on raw prime gaps down to strictly `GHOST (d = -0.64)` with `TL = +0.000` and `F7_Lyap = -0.004`, confirming stationarity under all 8 Faces and 11 Pillars.
+
+---
+
+## Watchmaker v9.2 (Pillar 12 `SpNR12`) Second-Look Audit
+
+```bash
+PYTHONPATH=../watchmaker-time-irreversibility python3 audits/watchmaker_v92_unfolding_second_look_audit.py
+```
+
+- **Verified Live:** Raw Prime Gaps (`2400`) register `SN96:WEAK d = +0.95` (`F7_Lyap = +0.002`, `P9_Bisp = -0.021`, Early→Late `geo = 92.5°`), whereas PNT-Unfolded (`g_k / log p_k`) drops to `SN96:GHOST d = -0.64` (`F7_Lyap = -0.004`, `P10_Acc = -0.092`, Early→Late `geo = 99.6°`). `P12_SpNR` returns `nan` on 1D (`N = 1`) sequences as expected.
