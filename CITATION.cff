@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use Neumann-Weil Lift (weil_neumann_lift.py or the operator senses audits), please cite this software."
+title: "Neumann-Weil Lift: Explicit-Formula Spectral Lifting, Quantum Phase Compass, and Operator Senses"
+version: "0.3.3"
+doi: "10.5281/zenodo.25108871"
+date-released: "2026-12-13"
+license: "MIT"
+authors:
+  - family-names: "Kelley"
+    given-names: "Christopher Daniel"
+  - name: "Soren"
+keywords:
+  - riemann-zeta
+  - weil-explicit-formula
+  - l-functions
+  - quantum-chaos
+  - spin-glass
+  - spectral-unfolding

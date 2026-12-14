@@ -1,5 +1,7 @@
 # `weil_neumann_lift` — Uncapped, Parameter-Free L-Function Spectral Lift & Deflated Matrix Pencil
 
+> **User's Manual (Humans & AI Agents):** See **[`USER_MANUAL.md`](USER_MANUAL.md)** for installation, spectral lifter contracts, and the **[Watchmaker v6.0.6 PNT-Unfolding & Stationarity Audit](audits/watchmaker_v606_unfolding_audit.py)** (independently verifying unfolding on prime gaps and elliptic curve Sato-Tate sequences).
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25108871.svg)](https://doi.org/10.5281/zenodo.25108871)
 
 A lightweight, self-contained Python module (`NumPy` + `SciPy`; `mpmath` optional) that extracts low-lying critical-line zeros, analytic BSD rank weights, horizon-shell positivity diagnostics, and subspace entanglement metrics directly from finite prime coefficients $a_p$ — **without evaluating $L(s)$ in the complex plane**.
