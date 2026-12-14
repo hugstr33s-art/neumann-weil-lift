@@ -260,3 +260,14 @@ PYTHONPATH=../watchmaker-time-irreversibility python3 audits/watchmaker_v92_unfo
 | [`turbulence-cascade-invariants`](https://github.com/hugstr33s-art/turbulence-cascade-invariants) | 3D Navier-Stokes LES SGS closures (`GI-Vreman-SVS`, Canonical Cartesian Split) & Operator Senses | [`10.5281/zenodo.25108947`](https://doi.org/10.5281/zenodo.25108947) |
 | [`yang-mills-lattice-invariants`](https://github.com/hugstr33s-art/yang-mills-lattice-invariants) | 3D/4D $SU(N)$ Lattice Yang-Mills Monte Carlo suite, complex mobility hysteresis & Operator Senses | [`10.5281/zenodo.25108949`](https://doi.org/10.5281/zenodo.25108949) |
 | [`neumann-weil-lift`](https://github.com/hugstr33s-art/neumann-weil-lift) | Neumann-Weil explicit-formula spectral lift, BSD ranks & Quantum Phase Compass | [`10.5281/zenodo.25108871`](https://doi.org/10.5281/zenodo.25108871) |
+
+## Chronostic Astrarium v2.3.0 (7-Sphere, 84-Clock) Re-Audit
+
+Using the compiled [Chronostic Astrarium v2.3.0](https://github.com/hugstr33s-art/chronostic-astrarium-v2) (84 coupled clocks), `audits/astrarium_v23_unfolding_audit.py` anchors the 7-Sphere baseline on early prime blocks and checks arithmetic stationarity across elliptic-curve Sato-Tate (`11a1`, `37a1`, `389a1`), raw prime gaps, PNT-unfolded prime gaps, and an IID Poisson null:
+
+| Arithmetic Series | Mid `fleet_R` | Mid `tau` | Late `fleet_R` | Late `tau` | Late `|radial|` | 84-Clock Verdict |
+| :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| `Elliptic_SatoTate_R012` | 9.399 | -0.970 | 9.382 | +0.866 | 0.000 | Constellation Locked / Balanced Cruise |
+| `Raw_Prime_Gaps` | 8.798 | -2.269 | 8.988 | -1.393 | 0.000 | Constellation Locked / Balanced Cruise |
+| `PNT_Unfolded_Prime_Gaps` | 8.915 | -2.063 | 8.810 | -1.541 | 0.000 | Constellation Locked / Balanced Cruise |
+| `IID_Poisson_Null` | 9.345 | +1.026 | 9.170 | -0.833 | 0.041 | Constellation Locked / Balanced Cruise |
