@@ -274,7 +274,7 @@ Using the compiled [Chronostic Astrarium v2.3.0](https://github.com/hugstr33s-ar
 
 ## Chronostic Astrarium v4 — Helic Edition (4,032-Clock) Audit
 
-Using **Chronostic Astrarium v4 — Helic Edition (`4.0.0rc1`, 4,032 live clocks)** via `audits/astrarium_v4_helic_unfolding_audit.py` (with `V4HelicFieldDecoder` from `guardian-angel`), each arithmetic series is mounted onto the tetrahedron (`A = State x(k)`, `B = Lag-1 x(k-1)`, `C = Innovation dx(k)`, `D = Curvature d²x(k)` Apex, untouched by the A–B–C ring and recovered indirectly to `~1e-14`). Anchored strictly on early prime blocks (`0..1`) and stepped sequentially through `mid` (block `2`) → `late` (block `4`) (`374.4 s` Linux CPU):
+Using **[Chronostic Astrarium v4 — Helic Edition (`4.0.0rc1`, 4,032 live clocks)](https://github.com/hugstr33s-art/chronostic-astrarium-v4)** via `audits/astrarium_v4_helic_unfolding_audit.py` (with `V4HelicFieldDecoder` from [`guardian-angel`](https://github.com/hugstr33s-art/guardian-angel)), each arithmetic series is mounted onto the tetrahedron (`A = State x(k)`, `B = Lag-1 x(k-1)`, `C = Innovation dx(k)`, `D = Curvature d²x(k)` Apex, untouched by the A–B–C ring and recovered indirectly to `~1e-14`). Anchored strictly on early prime blocks (`0..1`) and stepped sequentially through `mid` (block `2`) → `late` (block `4`) (`374.4 s` Linux CPU):
 
 | Arithmetic Series | Mid `peak336` | Late `peak336` | Late `chiral_D` | Late `quad_D` | `max_contact` | `ind_D` |
 | :--- | :--- | :--- | ---: | ---: | :--- | ---: |
