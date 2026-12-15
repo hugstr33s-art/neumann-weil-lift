@@ -271,3 +271,17 @@ Using the compiled [Chronostic Astrarium v2.3.0](https://github.com/hugstr33s-ar
 | `Raw_Prime_Gaps` | 8.798 | -2.269 | 8.988 | -1.393 | 0.000 | Constellation Locked / Balanced Cruise |
 | `PNT_Unfolded_Prime_Gaps` | 8.915 | -2.063 | 8.810 | -1.541 | 0.000 | Constellation Locked / Balanced Cruise |
 | `IID_Poisson_Null` | 9.345 | +1.026 | 9.170 | -0.833 | 0.041 | Constellation Locked / Balanced Cruise |
+
+## Chronostic Astrarium v4 — Helic Edition (4,032-Clock) Audit
+
+Using **Chronostic Astrarium v4 — Helic Edition (`4.0.0rc1`, 4,032 live clocks)** via `audits/astrarium_v4_helic_unfolding_audit.py` (with `V4HelicFieldDecoder` from `guardian-angel`), each arithmetic series is mounted onto the tetrahedron (`A = State x(k)`, `B = Lag-1 x(k-1)`, `C = Innovation dx(k)`, `D = Curvature d²x(k)` Apex, untouched by the A–B–C ring and recovered indirectly to `~1e-14`). Anchored strictly on early prime blocks (`0..1`) and stepped sequentially through `mid` (block `2`) → `late` (block `4`) (`374.4 s` Linux CPU):
+
+| Arithmetic Series | Mid `peak336` | Late `peak336` | Late `chiral_D` | Late `quad_D` | `max_contact` | `ind_D` |
+| :--- | :--- | :--- | ---: | ---: | :--- | ---: |
+| `Elliptic_SatoTate_R012` | `2.15 @ D/V03/-Z` | `5.56 @ D/V03/+Z` | `0.0156` | `0.3620` | `CA: 0.53` | `2.5e-15` |
+| `Raw_Prime_Gaps` | `3.23 @ C/V09/-Z` | `5.46 @ D/V05/-Z` | **`0.0689`** | `0.3426` | `CA: 0.41` | `2.4e-15` |
+| `PNT_Unfolded_Prime_Gaps` | `3.57 @ C/V09/-Z` | `6.00 @ D/V05/-Z` | **`0.0004`** | **`0.0458`** | `CA: 0.41` | `2.0e-14` |
+| `IID_Poisson_Null` | `3.40 @ A/V01/-Z` | `6.43 @ D/V10/-Z` | `0.0160` | `0.2874` | `BD: 0.44` | `3.6e-15` |
+
+- **PNT Unfolding Annihilates Apex Chirality:** Raw prime gaps carry a strong non-stationary chiral drift on Apex `D` (`chiral_D = 0.0689`, `quad_D = 0.3426`). Dividing by $\log p_k$ (`PNT_Unfolded_Prime_Gaps`) collapses `chiral_D` by **`172×`** (`0.0689 -> 0.0004`) and `quad_D` by **`7.5×`** (`0.3426 -> 0.0458`), even cleaner than an i.i.d. exponential sample of the same length (`0.0160`), while keeping the exact same `peak336` trajectory (`C/V09/-Z -> D/V05/-Z`).
+- **Arithmetic vs. Poisson Contact Geometry:** All three arithmetic streams lock their maximum tetrahedral contact on the `CA` (Innovation–State) edge (`0.41–0.53`), whereas `IID_Poisson_Null` shifts to `BD` (`0.44`).
